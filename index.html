@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THARSAN PLASTICS - Mobile GST Invoice App</title>
+  <style>
+    :root {
+      --ink: #111;
+      --line: #1c1c1c;
+      --soft: #e5e9ef;
+      --bg: #f2f4f8;
+      --brand: #0a58ca;
+      --warn: #bb2d3b;
+      --white: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--white);
+      border: 1px solid #d7dde6;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: grid;
+      gap: 8px;
+      grid-template-columns: repeat(6, minmax(0,1fr));
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 14px;
+      border-radius: 8px;
+    }
+
+    .topbar button,
+    .topbar select,
+    .topbar input[type="file"] {
+      min-height: 44px;
+      border: 1px solid #d0d7e2;
+      background: #fff;
+      padding: 10px;
+    }
+
+    .btn {
+      border: none !important;
+      color: #fff;
+      background: var(--brand) !important;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn.dark { background: #2f3843 !important; }
+    .btn.danger { background: var(--warn) !important; }
+
+    .invoice-wrap {
+      background: #fff;
+      border: 2px solid var(--line);
+      box-shadow: 0 4px 15px rgba(0,0,0,.08);
+      overflow: hidden;
+    }
+
+    table.invoice {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .invoice td, .invoice th {
+      border: 1px solid var(--line);
+      vertical-align: top;
+      padding: 6px;
+      font-size: 13px;
+    }
+
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: .7px;
+      line-height: 1.1;
+      margin-bottom: 2px;
+    }
+    .subtitle { font-size: 12px; }
+    .label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: .3px;
+    }
+
+    .logo {
+      width: 100px;
+      height: 80px;
+      margin: 2px auto;
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      overflow: hidden;
+    }
+    .logo img { width: 100%; height: 100%; object-fit: contain; }
+
+    input[type="text"], input[type="number"], input[type="date"], textarea {
+      width: 100%;
+      border: 1px solid #bcc4d0;
+      background: #fff;
+      padding: 6px 7px;
+      border-radius: 5px;
+      font-size: 13px;
+    }
+    textarea { resize: vertical; min-height: 56px; }
+
+    .items {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .items th, .items td {
+      border: 1px solid var(--line);
+      padding: 5px;
+      font-size: 12px;
+    }
+    .items th {
+      background: #edf2f8;
+      text-align: center;
+      font-weight: 700;
+    }
+    .items .remove-btn {
+      width: 100%;
+      background: var(--warn);
+      color: #fff;
+      border: none;
+      padding: 7px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .totals td { font-size: 12px; }
+    .strong { font-weight: 700; }
+    .final { font-size: 14px !important; font-weight: 800; background: #eff5ff; }
+
+    .upi {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    #upiQr {
+      width: 90px;
+      height: 90px;
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sign {
+      min-height: 70px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      font-weight: 700;
+      padding: 6px 10px;
+    }
+
+    @media (max-width: 900px) {
+      .topbar { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    }
+
+    @media (max-width: 700px) {
+      .app { padding: 8px; }
+      .topbar { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .full { grid-column: 1 / -1; }
+
+      .invoice td, .invoice th { font-size: 12px; padding: 5px; }
+      .title { font-size: 20px; }
+      .subtitle { font-size: 11px; }
+
+      /* Mobile item card style while keeping printable table format */
+      .items thead { display: none; }
+      .items, .items tbody, .items tr, .items td { display: block; width: 100%; }
+      .items tr {
+        border: 1px solid var(--line);
+        margin-bottom: 8px;
+        background: #fbfcff;
+      }
+      .items td {
+        border: none;
+        border-bottom: 1px dashed #c3ccd8;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .items td:last-child { border-bottom: none; }
+      .items td::before {
+        content: attr(data-label);
+        width: 84px;
+        font-weight: 700;
+        font-size: 11px;
+      }
+      .items td.sno::before { content: "S.No"; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .app { padding: 0; max-width: none; }
+      .topbar { display: none !important; }
+      .invoice-wrap { box-shadow: none; border-width: 1.5px; }
+      input, textarea {
+        border: none !important;
+        padding: 0 !important;
+        background: transparent !important;
+      }
+      .no-print { display: none !important; }
+      .items thead { display: table-header-group !important; }
+      .items, .items tbody, .items tr, .items td, .items th {
+        display: table-cell;
+      }
+      .items tr { display: table-row; }
+      .items td::before { content: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar no-print">
+      <button id="addItemBtn" class="btn">+ Add Item</button>
+      <button id="saveBtn" class="btn">Save</button>
+      <button id="pdfBtn" class="btn dark">Download PDF</button>
+      <button id="printBtn" class="btn dark">Print</button>
+      <button id="newBtn" class="btn danger">New Invoice</button>
+      <select id="savedSelect" class="full">
+        <option value="">Load Saved Invoice</option>
+      </select>
+      <input id="logoInput" type="file" accept="image/*" class="full" />
+    </div>
+
+    <div class="invoice-wrap" id="invoiceArea">
+      <table class="invoice">
+        <colgroup>
+          <col style="width:16%" /><col style="width:16%" /><col style="width:16%" />
+          <col style="width:16%" /><col style="width:16%" /><col style="width:20%" />
+        </colgroup>
+
+        <tr>
+          <td class="center">
+            <div class="label">Company Logo</div>
+            <div class="logo" id="logoBox"><span style="font-size:11px;color:#707a88">No Logo</span></div>
+          </td>
+          <td colspan="4" class="center">
+            <div class="title">THARSAN PLASTICS</div>
+            <div class="subtitle"><b>Manufacturers & Suppliers of Plastic Components</b></div>
+            <div class="subtitle">No. 21, SIDCO Industrial Estate, Ambattur, Chennai - 600098, Tamil Nadu, India</div>
+            <div class="subtitle">GSTIN: <b>33ABCDE1234F1Z9</b> | Contact: <b>+91 98400 12345</b> | Email: <b>billing@tharsanplastics.in</b></div>
+            <div class="label" style="font-size:13px;margin-top:4px;">Tax Invoice</div>
+          </td>
+          <td>
+            <div class="label">Invoice No</div>
+            <input type="text" id="invoiceNo" />
+            <div class="label" style="margin-top:5px;">Date</div>
+            <input type="date" id="invoiceDate" />
+          </td>
+        </tr>
+
+        <tr>
+          <td colspan="3">
+            <div class="label">Buyer Details</div>
+            <div style="font-size:11px">Name / Firm</div>
+            <input type="text" id="buyerName" placeholder="Buyer name" />
+            <div style="font-size:11px;margin-top:4px">Address</div>
+            <textarea id="buyerAddress" placeholder="Buyer address"></textarea>
+            <div style="font-size:11px">GSTIN</div>
+            <input type="text" id="buyerGstin" placeholder="Buyer GSTIN" />
+          </td>
+          <td colspan="3" style="padding:0">
+            <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
+              <tr><td class="label" style="width:35%;border:1px solid #111">D.C. No</td><td style="border:1px solid #111"><input type="text" id="dcNo" /></td></tr>
+              <tr><td class="label" style="border:1px solid #111">Vehicle No</td><td style="border:1px solid #111"><input type="text" id="vehicleNo" /></td></tr>
+              <tr><td class="label" style="border:1px solid #111">Place of Supply</td><td style="border:1px solid #111"><input type="text" id="placeSupply" value="Tamil Nadu" /></td></tr>
+              <tr><td class="label" style="border:1px solid #111">State Code</td><td style="border:1px solid #111"><input type="text" id="stateCode" value="33" /></td></tr>
+            </table>
+          </td>
+        </tr>
+
+        <tr>
+          <td colspan="6" style="padding:0">
+            <table class="items">
+              <colgroup>
+                <col style="width:6%" /><col style="width:13%" /><col style="width:38%" />
+                <col style="width:11%" /><col style="width:14%" /><col style="width:14%" /><col style="width:4%" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>S.No</th><th>Item Code</th><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th><th class="no-print">X</th>
+                </tr>
+              </thead>
+              <tbody id="itemRows"></tbody>
+            </table>
+          </td>
+        </tr>
+
+        <tr>
+          <td colspan="4">
+            <div class="label">Amount in Words</div>
+            <div id="amountWords">Rupees Zero Only</div>
+          </td>
+          <td colspan="2" style="padding:0">
+            <table class="invoice totals" style="width:100%;border-collapse:collapse;">
+              <tr><td class="label">Subtotal</td><td id="subtotal" class="right">₹ 0.00</td></tr>
+              <tr><td class="label">SGST (9%)</td><td id="sgst" class="right">₹ 0.00</td></tr>
+              <tr><td class="label">CGST (9%)</td><td id="cgst" class="right">₹ 0.00</td></tr>
+              <tr>
+                <td class="label">IGST (%)</td>
+                <td>
+                  <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+                    <input type="number" id="igstRate" min="0" step="0.01" value="0" style="max-width:70px" />
+                    <span id="igst">₹ 0.00</span>
+                  </div>
+                </td>
+              </tr>
+              <tr><td class="label">Total</td><td id="total" class="right">₹ 0.00</td></tr>
+              <tr><td class="label">Round Off</td><td id="roundOff" class="right">₹ 0.00</td></tr>
+              <tr><td class="final">Final Invoice Value</td><td id="finalTotal" class="right final">₹ 0.00</td></tr>
+            </table>
+          </td>
+        </tr>
+
+        <tr>
+          <td colspan="4">
+            <div class="label">Bank Details</div>
+            <div style="font-size:12px">Bank: HDFC Bank, Ambattur Branch</div>
+            <div style="font-size:12px">A/C No: 50200012345678 | IFSC: HDFC0001234</div>
+            <div style="font-size:12px">A/C Name: THARSAN PLASTICS</div>
+            <div class="upi" style="margin-top:6px">
+              <div style="min-width:180px;flex:1">
+                <div style="font-size:11px"><b>UPI ID</b></div>
+                <input id="upiId" type="text" value="tharsanplastics@hdfcbank" />
+              </div>
+              <div id="upiQr"></div>
+            </div>
+          </td>
+          <td colspan="2">
+            <div class="label center">For THARSAN PLASTICS</div>
+            <div class="sign">Authorized Signatory</div>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    const STORAGE_KEY = "tp_gst_invoices";
+    const COUNTER_KEY = "tp_invoice_counter";
+    const GST_PERCENT = 9;
+
+    const qs = (id) => document.getElementById(id);
+    const fields = {
+      invoiceNo: qs("invoiceNo"), invoiceDate: qs("invoiceDate"), buyerName: qs("buyerName"),
+      buyerAddress: qs("buyerAddress"), buyerGstin: qs("buyerGstin"), dcNo: qs("dcNo"),
+      vehicleNo: qs("vehicleNo"), placeSupply: qs("placeSupply"), stateCode: qs("stateCode"),
+      igstRate: qs("igstRate"), upiId: qs("upiId")
+    };
+
+    const totals = {
+      subtotal: qs("subtotal"), sgst: qs("sgst"), cgst: qs("cgst"), igst: qs("igst"),
+      total: qs("total"), roundOff: qs("roundOff"), finalTotal: qs("finalTotal"), words: qs("amountWords")
+    };
+
+    const itemRows = qs("itemRows");
+    const savedSelect = qs("savedSelect");
+    const logoBox = qs("logoBox");
+
+    let logoData = "";
+
+    const money = (n) => `₹ ${Number(n || 0).toFixed(2)}`;
+
+    function numWordsIndian(n) {
+      if (n === 0) return "Rupees Zero Only";
+      const ones = ["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+      const tens = ["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+      const two = (x) => x < 20 ? ones[x] : `${tens[Math.floor(x/10)]} ${ones[x%10]}`.trim();
+      const three = (x) => {
+        const h = Math.floor(x/100), r = x%100;
+        return `${h ? ones[h] + " Hundred " : ""}${r ? two(r) : ""}`.trim();
+      };
+
+      const rupees = Math.floor(n);
+      const paise = Math.round((n - rupees) * 100);
+      const crore = Math.floor(rupees / 10000000);
+      const lakh = Math.floor((rupees % 10000000) / 100000);
+      const thousand = Math.floor((rupees % 100000) / 1000);
+      const rem = rupees % 1000;
+
+      let text = "";
+      if (crore) text += `${two(crore)} Crore `;
+      if (lakh) text += `${two(lakh)} Lakh `;
+      if (thousand) text += `${two(thousand)} Thousand `;
+      if (rem) text += `${three(rem)} `;
+      return `Rupees ${text.trim()}${paise ? ` and ${two(paise)} Paise` : ""} Only`.replace(/\s+/g, " ");
+    }
+
+    function nextInvoiceNo() {
+      const count = (parseInt(localStorage.getItem(COUNTER_KEY) || "0", 10) + 1);
+      localStorage.setItem(COUNTER_KEY, String(count));
+      const yy = new Date().getFullYear();
+      return `TP/${yy}/${String(count).padStart(4, "0")}`;
+    }
+
+    function rowNode(i, d = {}) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td data-label="S.No" class="sno center">${i+1}</td>
+        <td data-label="Code"><input class="itemCode" type="text" value="${d.itemCode || ""}" placeholder="Code" /></td>
+        <td data-label="Description"><input class="desc" type="text" value="${d.description || ""}" placeholder="Description" /></td>
+        <td data-label="Qty"><input class="qty" type="number" min="0" step="0.01" value="${d.qty ?? 1}" /></td>
+        <td data-label="Rate"><input class="rate" type="number" min="0" step="0.01" value="${d.rate ?? 0}" /></td>
+        <td data-label="Amount" class="right amount">0.00</td>
+        <td data-label="Action" class="no-print"><button type="button" class="remove-btn">DEL</button></td>
+      `;
+      tr.querySelectorAll("input").forEach((inp) => inp.addEventListener("input", calculate));
+      tr.querySelector(".remove-btn").addEventListener("click", () => {
+        tr.remove();
+        reIndex();
+        calculate();
+      });
+      return tr;
+    }
+
+    function addRow(data = {}) {
+      itemRows.appendChild(rowNode(itemRows.children.length, data));
+      calculate();
+    }
+
+    function reIndex() {
+      [...itemRows.children].forEach((tr, i) => tr.querySelector(".sno").textContent = i+1);
+    }
+
+    function calculate() {
+      let subtotal = 0;
+      [...itemRows.children].forEach((tr) => {
+        const qty = parseFloat(tr.querySelector(".qty").value) || 0;
+        const rate = parseFloat(tr.querySelector(".rate").value) || 0;
+        const amt = qty * rate;
+        subtotal += amt;
+        tr.querySelector(".amount").textContent = amt.toFixed(2);
+      });
+
+      const sgst = subtotal * GST_PERCENT / 100;
+      const cgst = subtotal * GST_PERCENT / 100;
+      const igstRate = parseFloat(fields.igstRate.value) || 0;
+      const igst = subtotal * igstRate / 100;
+      const gross = subtotal + sgst + cgst + igst;
+      const rounded = Math.round(gross);
+      const roundOff = rounded - gross;
+
+      totals.subtotal.textContent = money(subtotal);
+      totals.sgst.textContent = money(sgst);
+      totals.cgst.textContent = money(cgst);
+      totals.igst.textContent = money(igst);
+      totals.total.textContent = money(gross);
+      totals.roundOff.textContent = money(roundOff);
+      totals.finalTotal.textContent = money(rounded);
+      totals.words.textContent = numWordsIndian(rounded);
+      renderQr(rounded);
+    }
+
+    function invoiceObject() {
+      return {
+        invoiceNo: fields.invoiceNo.value.trim(), invoiceDate: fields.invoiceDate.value,
+        buyerName: fields.buyerName.value.trim(), buyerAddress: fields.buyerAddress.value.trim(),
+        buyerGstin: fields.buyerGstin.value.trim(), dcNo: fields.dcNo.value.trim(),
+        vehicleNo: fields.vehicleNo.value.trim(), placeSupply: fields.placeSupply.value.trim(),
+        stateCode: fields.stateCode.value.trim(), igstRate: fields.igstRate.value,
+        upiId: fields.upiId.value.trim(), logoData,
+        items: [...itemRows.children].map((tr) => ({
+          itemCode: tr.querySelector(".itemCode").value.trim(),
+          description: tr.querySelector(".desc").value.trim(),
+          qty: tr.querySelector(".qty").value,
+          rate: tr.querySelector(".rate").value
+        }))
+      };
+    }
+
+    function loadInvoice(inv) {
+      fields.invoiceNo.value = inv.invoiceNo || nextInvoiceNo();
+      fields.invoiceDate.value = inv.invoiceDate || new Date().toISOString().slice(0,10);
+      fields.buyerName.value = inv.buyerName || "";
+      fields.buyerAddress.value = inv.buyerAddress || "";
+      fields.buyerGstin.value = inv.buyerGstin || "";
+      fields.dcNo.value = inv.dcNo || "";
+      fields.vehicleNo.value = inv.vehicleNo || "";
+      fields.placeSupply.value = inv.placeSupply || "Tamil Nadu";
+      fields.stateCode.value = inv.stateCode || "33";
+      fields.igstRate.value = inv.igstRate || 0;
+      fields.upiId.value = inv.upiId || "tharsanplastics@hdfcbank";
+      logoData = inv.logoData || "";
+      paintLogo();
+      itemRows.innerHTML = "";
+      (inv.items?.length ? inv.items : [{qty:1, rate:0}]).forEach(addRow);
+      calculate();
+    }
+
+    function savedInvoices() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    }
+
+    function refreshSaved() {
+      const all = savedInvoices();
+      savedSelect.innerHTML = `<option value="">Load Saved Invoice</option>`;
+      all.sort((a,b) => a.invoiceNo.localeCompare(b.invoiceNo)).forEach((inv) => {
+        const op = document.createElement("option");
+        op.value = inv.invoiceNo;
+        op.textContent = `${inv.invoiceNo} - ${inv.buyerName || "No Buyer"}`;
+        savedSelect.appendChild(op);
+      });
+    }
+
+    function saveInvoice() {
+      const all = savedInvoices();
+      const inv = invoiceObject();
+      if (!inv.invoiceNo) {
+        alert("Invoice number is required.");
+        return;
+      }
+      const idx = all.findIndex((x) => x.invoiceNo === inv.invoiceNo);
+      if (idx >= 0) all[idx] = inv; else all.push(inv);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+      refreshSaved();
+      savedSelect.value = inv.invoiceNo;
+      alert("Invoice saved to local storage.");
+    }
+
+    function paintLogo() {
+      logoBox.innerHTML = "";
+      if (!logoData) {
+        logoBox.innerHTML = `<span style="font-size:11px;color:#707a88">No Logo</span>`;
+        return;
+      }
+      const img = document.createElement("img");
+      img.src = logoData;
+      logoBox.appendChild(img);
+    }
+
+    function renderQr(amount = 0) {
+      const el = qs("upiQr");
+      el.innerHTML = "";
+      const upi = fields.upiId.value.trim() || "tharsanplastics@hdfcbank";
+      const uri = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent("THARSAN PLASTICS")}&am=${Number(amount).toFixed(2)}&cu=INR`;
+      new QRCode(el, { text: uri, width: 88, height: 88, correctLevel: QRCode.CorrectLevel.M });
+    }
+
+    async function downloadPDF() {
+      const node = qs("invoiceArea");
+      const canvas = await html2canvas(node, { scale: 2, useCORS: true });
+      const img = canvas.toDataURL("image/png");
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF("p", "mm", "a4");
+      const pw = pdf.internal.pageSize.getWidth();
+      const ph = pdf.internal.pageSize.getHeight();
+      const ratio = Math.min(pw/canvas.width, ph/canvas.height);
+      const w = canvas.width * ratio;
+      const h = canvas.height * ratio;
+      pdf.addImage(img, "PNG", (pw-w)/2, 4, w, h);
+      pdf.save(`${fields.invoiceNo.value || "invoice"}.pdf`);
+    }
+
+    function newInvoice() {
+      loadInvoice({ invoiceNo: nextInvoiceNo(), invoiceDate: new Date().toISOString().slice(0,10), items: [{qty:1, rate:0}] });
+      savedSelect.value = "";
+    }
+
+    qs("addItemBtn").addEventListener("click", () => addRow());
+    qs("saveBtn").addEventListener("click", saveInvoice);
+    qs("pdfBtn").addEventListener("click", downloadPDF);
+    qs("printBtn").addEventListener("click", () => window.print());
+    qs("newBtn").addEventListener("click", newInvoice);
+    savedSelect.addEventListener("change", () => {
+      const invNo = savedSelect.value;
+      if (!invNo) return;
+      const inv = savedInvoices().find((x) => x.invoiceNo === invNo);
+      if (inv) loadInvoice(inv);
+    });
+
+    fields.igstRate.addEventListener("input", calculate);
+    fields.upiId.addEventListener("input", calculate);
+
+    qs("logoInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        logoData = ev.target.result;
+        paintLogo();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    refreshSaved();
+    newInvoice();
+  </script>
+</body>
+</html>
